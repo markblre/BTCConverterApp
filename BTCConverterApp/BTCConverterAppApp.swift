@@ -11,7 +11,7 @@ import SwiftUI
 struct BTCConverterAppApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ConverterView()
         }
     }
 }
