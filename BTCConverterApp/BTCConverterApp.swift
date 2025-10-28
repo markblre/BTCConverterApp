@@ -11,7 +11,11 @@ import SwiftUI
 struct BTCConverterApp: App {
     var body: some Scene {
         WindowGroup {
-            ConverterView()
+            let service = BTCAPIService()
+            let repository = BTCRepository(service: service)
+            let viewModel = ConverterViewModel(btcRepository: repository)
+            
+            ConverterView(converter: viewModel)
         }
     }
 }

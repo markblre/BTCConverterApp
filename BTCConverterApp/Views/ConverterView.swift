@@ -7,16 +7,8 @@
 
 import SwiftUI
 
-enum ConvertMode {
-    case btcToEur
-    case eurToBtc
-}
-
 struct ConverterView: View {
-    @State var entryPlaceHolder: String = "1"
-    @State var entry: Double? = nil
-    @State var result: Double?
-    @State var convertMode: ConvertMode = .btcToEur
+    @StateObject var converter: ConverterViewModel
     
     var body: some View {
         VStack {
@@ -34,29 +26,31 @@ struct ConverterView: View {
         VStack {
             Spacer()
             
-            TextField(entryPlaceHolder, value: $entry, format: .number)
+            TextField(converter.entryPlaceHolder, value: $converter.entry, format: .number)
                 .keyboardType(.decimalPad)
-                .font(.system(size: 150, weight: .heavy))
+                .font(.system(size: 100, weight: .heavy))
+                .lineLimit(1)
                 .minimumScaleFactor(0.1)
                 .multilineTextAlignment(.center)
             
             Spacer()
             
-            Text(convertMode == .btcToEur ? "BTC" : "EUR")
+            Text(converter.entryUnit)
                 .font(.system(size: 30, weight: .light))
         }
     }
     
     var resultView: some View {
         VStack {
-            Text(convertMode == .btcToEur ? "EUR" : "BTC")
+            Text(converter.resultUnit)
                 .font(.system(size: 30, weight: .light))
             
             Spacer()
             
-            if let result {
+            if let result = converter.result {
                 Text(result, format: .number)
-                    .font(.system(size: 150, weight: .heavy))
+                    .font(.system(size: 100, weight: .heavy))
+                    .lineLimit(1)
                     .minimumScaleFactor(0.1)
             } else {
                 ProgressView()
@@ -68,5 +62,9 @@ struct ConverterView: View {
 }
 
 #Preview {
-    ConverterView()
+    let service = BTCAPIService()
+    let repository = BTCRepository(service: service)
+    let viewModel = ConverterViewModel(btcRepository: repository)
+    
+    ConverterView(converter: viewModel)
 }
