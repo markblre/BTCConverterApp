@@ -25,7 +25,14 @@ final class ConverterViewModel: ObservableObject {
             .map { $0 ?? 1 }
             .flatMap { [unowned self] value in
                 self.btcRepository.fetchCurrentPrice()
-                    .map { rate in value * rate }
+                    .map { [unowned self] rate in
+                        switch self.convertMode {
+                        case .btcToEur:
+                            return value * rate
+                        case .eurToBtc:
+                            return value / rate
+                        }
+                    }
                     .replaceError(with: 0)
             }
             .receive(on: DispatchQueue.main)
@@ -48,5 +55,17 @@ final class ConverterViewModel: ObservableObject {
         case .eurToBtc:
             return "BTC"
         }
+    }
+    
+    public func toggleConvertMode() {
+        switch convertMode {
+        case .btcToEur:
+            convertMode = .eurToBtc
+        case .eurToBtc:
+            convertMode = .btcToEur
+        }
+        
+        entry = result
+        result = nil
     }
 }

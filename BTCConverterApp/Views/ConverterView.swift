@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ConverterView: View {
     @StateObject var converter: ConverterViewModel
+    @FocusState private var entryIsFocused: Bool
     
     var body: some View {
         VStack {
@@ -20,6 +21,10 @@ struct ConverterView: View {
         }
         .frame(maxHeight: .infinity)
         .padding()
+        .onTapGesture {
+            guard entryIsFocused else { return }
+            entryIsFocused = false
+        }
     }
     
     var entryView: some View {
@@ -32,11 +37,28 @@ struct ConverterView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.1)
                 .multilineTextAlignment(.center)
+                .focused($entryIsFocused)
             
             Spacer()
             
-            Text(converter.entryUnit)
-                .font(.system(size: 30, weight: .light))
+            ZStack {
+                HStack {
+                    Button("", systemImage: "arrow.up.arrow.down") {
+                        converter.toggleConvertMode()
+                    }
+                    .font(.title)
+                    
+                    Spacer()
+                    
+                    Button("", systemImage: "1.circle") {
+                        converter.entry = nil
+                    }
+                    .font(.title)
+                }
+                
+                Text(converter.entryUnit)
+                    .font(.system(size: 30, weight: .light))
+            }
         }
     }
     
